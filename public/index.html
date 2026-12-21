@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff4f7">
+  <title>Midi Kitty — Meow music studio</title>
+  <link rel="icon" href="./kitty.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="studio">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-icon"><img src="./kitty.svg" alt=""></span>
+        <div><h1>Midi Kitty</h1><p>Meow music studio</p></div>
+      </div>
+      <div class="midi-actions">
+        <span id="midi-status" role="status">MIDI offline</span>
+        <button id="connect" class="button primary">♬ &nbsp; Connect MIDI</button>
+        <button id="settings" class="button icon" aria-label="MIDI settings">⚙</button>
+      </div>
+    </header>
+
+    <div class="instrument">
+      <section class="panel synth" aria-labelledby="synth-title">
+        <div class="section-head">
+          <div class="keys-title">
+            <div class="octaves" role="group" aria-label="Keyboard octave">
+              <button id="octave-down" aria-label="Octave down">−</button>
+              <span class="section-icon pink" aria-hidden="true">♫</span>
+              <output id="octave" class="sr-only">Octave 4</output>
+              <button id="octave-up" aria-label="Octave up">+</button>
+            </div>
+            <h2 id="synth-title">Meow Keys</h2>
+          </div>
+          <div class="transport">
+            <button id="edit-sample" class="text-button" hidden>Edit sample</button>
+            <select id="voice" aria-label="Kitty voice"><option value="0">Classic Meow</option><option value="1">Baby Mew</option><option value="2">Sleepy Purr</option><option value="3">Sampler</option></select>
+          </div>
+        </div>
+        <div class="screen" id="screen">
+          <div class="screen-readout"><span>♡ KITTY SYNTH</span><strong id="note-display">Ready!</strong><small id="expression">Play a key to meow</small></div>
+          <div class="mascot" id="mascot" aria-hidden="true">
+            <span class="twinkle one">✦</span><img src="./kitty.svg" alt=""><span class="twinkle two">✧</span><span class="twinkle three">✦</span>
+            <span class="burst">✧</span><span class="burst">✦</span><span class="burst">✧</span><span class="burst">✦</span>
+            <span class="burst">✦</span><span class="burst">✧</span><span class="burst">✧</span><span class="burst">✦</span>
+          </div>
+          <div class="wave" id="wave" aria-hidden="true"></div>
+        </div>
+        <div class="keybed" aria-label="25 piano keys"><div id="keyboard"></div></div>
+      </section>
+
+      <section class="panel pads" aria-labelledby="pads-title">
+        <div class="section-head"><h2 id="pads-title"><span class="section-icon lilac">✿</span> Beat Pads</h2>
+          <select id="kit" aria-label="Beat pad kit">
+            <option value="classic">Classic</option>
+            <option value="deep">Silly Kitty</option>
+            <option value="pixel">Pixel Pop</option>
+            <option value="sampler">Sampler</option>
+          </select>
+        </div>
+        <div id="pad-bank" class="pad-bank"></div>
+        <button id="edit-pads" class="text-button" hidden>Edit pad samples</button>
+      </section>
+    </div>
+
+    <section class="panel looper" aria-labelledby="looper-title">
+      <div class="section-head loop-head">
+        <h2 id="looper-title"><span class="section-icon peach">↻</span> Beat Looper</h2>
+        <div class="transport">
+          <label class="tempo"><input id="bpm" type="number" min="50" max="220" step="1" value="104" aria-label="Tempo"> BPM</label>
+          <button id="clear" class="button">Clear</button>
+          <button id="record" class="button record" aria-pressed="false">● <span>Rec</span></button>
+          <button id="play" class="button primary" aria-pressed="false">▶ <span>Play</span></button>
+        </div>
+      </div>
+      <div class="sequence-scroll"><div id="sequence"></div></div>
+      <div class="loop-footer">
+        <p id="loop-status" role="status">Tap a step to edit the beat. Record to add keys or pads.</p>
+        <div class="transport">
+          <button id="demo" class="text-button">Load demo beat ♡</button>
+          <button id="library" class="button" aria-haspopup="dialog">Library</button>
+          <button id="save-loop" class="button primary" aria-haspopup="dialog">Save loop</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel fx" aria-labelledby="fx-title">
+      <div class="section-head"><h2 id="fx-title"><span class="section-icon lilac">✧</span> Sound Controls</h2><button id="learn" class="button" aria-pressed="false">MIDI Learn</button></div>
+      <div id="controls" class="controls"></div>
+      <p id="learn-status" role="status" hidden></p>
+    </section>
+    <footer>Made for little jams <span>♡</span></footer>
+  </main>
+
+  <dialog id="sample-dialog" aria-labelledby="sample-title">
+    <form method="dialog"><button class="button icon close" aria-label="Cancel sampler">×</button></form>
+    <h2 id="sample-title"><span class="section-icon pink">♫</span> <span id="sample-heading">Sampler</span></h2>
+    <p id="sample-help"></p>
+    <div id="pad-routing" hidden>
+      <div id="sample-pads" role="group" aria-label="Sample pads"></div>
+      <div class="transport">
+        <strong id="pad-selection"></strong>
+        <button id="clear-pad" class="text-button">Clear pad</button>
+      </div>
+    </div>
+    <div class="sample-meter">
+      <strong id="sample-status" role="status">Ready to record</strong>
+      <progress id="sample-progress" max="5" value="0" aria-label="Recording time"></progress>
+      <div id="sample-editor" hidden>
+        <canvas id="sample-wave" width="900" height="176" aria-label="Recorded waveform with selected region highlighted"></canvas>
+        <label>Start <input id="trim-start" type="range" min="0" step="0.001"><output id="start-time" for="trim-start"></output></label>
+        <label>End <input id="trim-end" type="range" min="0" step="0.001"><output id="end-time" for="trim-end"></output></label>
+        <label>Level <input id="sample-gain" type="range" min="0" max="150" value="100"><output id="gain-value" for="sample-gain"></output></label>
+        <details id="sample-envelope">
+          <summary>ADSR envelope
+            <svg viewBox="0 0 144 32" aria-hidden="true"><polyline id="envelope-line" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </summary>
+          <p id="envelope-info"></p>
+          <label>Attack <input id="sample-attack" type="range" min="0" max="2000"><output id="attack-value" for="sample-attack"></output></label>
+          <label>Decay <input id="sample-decay" type="range" min="0" max="2000"><output id="decay-value" for="sample-decay"></output></label>
+          <label>Sustain <input id="sample-sustain" type="range" min="0" max="100"><output id="sustain-value" for="sample-sustain"></output></label>
+          <label>Release <input id="sample-release" type="range" min="0" max="2000"><output id="release-value" for="sample-release"></output></label>
+          <button id="reset-envelope" type="button" class="text-button">Reset envelope</button>
+        </details>
+        <div id="sample-effects" class="sample-effects" role="group" aria-label="Sample effects">
+          <button id="sample-reverse" class="button" aria-pressed="false">Reverse</button>
+          <button id="sample-jumble" class="button" aria-pressed="false">Jumble</button>
+          <button id="sample-echo" class="button" aria-pressed="false">Echo</button>
+        </div>
+        <div class="transport">
+          <button id="sample-reset" class="text-button" type="button">Reset to full recording</button>
+          <button id="reshuffle" class="text-button" hidden>Shuffle again</button>
+        </div>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="sample-record" class="button record">● Record</button>
+      <button id="sample-preview" class="button" disabled>▶ Preview</button>
+      <button id="sample-use" class="button primary" disabled>Use sample</button>
+    </div>
+    <p id="sample-note">Recordings stay in this browser.</p>
+  </dialog>
+
+  <dialog id="library-dialog" aria-labelledby="library-title">
+    <form method="dialog"><button class="button icon close" aria-label="Close library">×</button></form>
+    <h2 id="library-title"><span class="section-icon lilac">♫</span> My library</h2>
+    <p>Loops are saved in this browser on this device.</p>
+    <form id="save-form">
+      <label for="loop-name">Save current loop</label>
+      <div class="name-row">
+        <input id="loop-name" placeholder="Loop name" required maxlength="60" pattern=".*\S.*" autocomplete="off">
+        <button class="button primary">Save</button>
+      </div>
+    </form>
+    <p id="library-status" role="status"></p>
+    <ul id="loop-list" aria-label="Saved loops"></ul>
+  </dialog>
+
+  <dialog id="midi-dialog" aria-labelledby="midi-title">
+    <form method="dialog"><button class="button icon close" aria-label="Close MIDI settings">×</button></form>
+    <h2 id="midi-title">MIDI settings</h2>
+    <p>Select the MPK mini’s MPC program for the default map, or use MIDI Learn to match your own program.</p>
+    <label>Input <select id="midi-input"><option value="">All connected inputs</option></select></label>
+    <label>Pad channel <select id="pad-channel"></select></label>
+    <p>Pad notes 36–51, CC 16–31, and program changes 0–15 map to the eight sounds. Knobs use CC 70–77 by default. The stick uses pitch bend and CC 1. Keys respond to velocity and to aftertouch when your controller sends it.</p>
+    <button id="reset-map" class="button">Reset learned mappings</button>
+  </dialog>
+</body>
+</html>
